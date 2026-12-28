@@ -24,8 +24,10 @@ export const findUserById = (id, db = pool) => first(db, `SELECT ${COLUMNS} FROM
 /**
  * Every change to a student's logins locks their row first. Otherwise "cancel every login"
  * could miss a token that is being created at the same moment.
+ * NO KEY, so it does not block inserts that only refer to the user: the worker makes those while
+ * holding an interview lock, and a plain FOR UPDATE here could then deadlock with it.
  */
-export const lockUser = (db, id) => first(db, `SELECT ${COLUMNS} FROM users WHERE id = $1 FOR UPDATE`, [id]);
+export const lockUser = (db, id) => first(db, `SELECT ${COLUMNS} FROM users WHERE id = $1 FOR NO KEY UPDATE`, [id]);
 
 export const markEmailVerified = (db, id) =>
   db.query('UPDATE users SET email_verified_at = coalesce(email_verified_at, now()) WHERE id = $1', [id]);

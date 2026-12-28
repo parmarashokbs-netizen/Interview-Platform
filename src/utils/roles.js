@@ -2,7 +2,7 @@
 const ROLES = [
   {
     name: 'Backend developer',
-    match: /^back ?end (web )?(developer|engineer)$/,
+    match: /^back ?end( (web )?(developer|engineer))?$/,
     keywords: [
       'Node.js|NodeJS|Express', 'Java|Spring Boot', 'Python|Django|Flask|FastAPI', 'Golang|C#|.NET|PHP|Laravel|Ruby on Rails',
       'SQL', 'PostgreSQL|Postgres|MySQL|Oracle|SQL Server', 'MongoDB|NoSQL|DynamoDB|Cassandra', 'Redis|Memcached|caching',
@@ -13,7 +13,7 @@ const ROLES = [
   },
   {
     name: 'Frontend developer',
-    match: /^front ?end (web )?(developer|engineer)$/,
+    match: /^front ?end( (web )?(developer|engineer))?$/,
     keywords: [
       'HTML|HTML5', 'CSS|CSS3', 'JavaScript|ES6', 'TypeScript', 'React|React.js|ReactJS', 'Next.js|NextJS|Nuxt', 'Angular|Vue|Vue.js|Svelte',
       'Redux|Zustand|state management', 'Tailwind|Tailwind CSS|Bootstrap|Material UI', 'Sass|SCSS|styled-components', 'responsive|responsive design',
@@ -23,7 +23,7 @@ const ROLES = [
   },
   {
     name: 'Full-stack developer',
-    match: /^(full ?stack|mern stack|mean stack) (web )?(developer|engineer)$/,
+    match: /^(full ?stack|mern stack|mean stack)( (web )?(developer|engineer))?$/,
     keywords: [
       'HTML|HTML5', 'CSS|CSS3|Tailwind|Bootstrap', 'JavaScript|ES6', 'TypeScript', 'React|React.js|ReactJS|Angular|Vue', 'Next.js|NextJS|Redux',
       'Node.js|NodeJS|Express', 'Java|Spring Boot|Python|Django|Flask|PHP|Laravel', 'SQL|PostgreSQL|Postgres|MySQL', 'MongoDB|NoSQL|Firebase',
@@ -43,7 +43,7 @@ const ROLES = [
   },
   {
     name: 'AI engineer',
-    match: /^(ai|artificial intelligence|gen ?ai|generative ai|llm)( (developer|engineer))$/,
+    match: /^(ai|artificial intelligence|gen ?ai|generative ai|llm)( (developer|engineer))?$/,
     keywords: [
       'Python', 'PyTorch|TensorFlow|Keras|JAX', 'LLM|LLMs|large language model|large language models', 'OpenAI|GPT|Gemini|Claude|Llama', 'prompt engineering|prompt design',
       'RAG|retrieval-augmented generation|retrieval augmented generation', 'embeddings|vector database|Pinecone|FAISS|Chroma|pgvector', 'LangChain|LlamaIndex|LangGraph',
@@ -71,7 +71,7 @@ const ROLES = [
   },
   {
     name: 'Mobile app developer',
-    match: /^(mobile( app)?|android|ios|flutter|react native|app) (developer|engineer)$/,
+    match: /^((mobile( app)?|android|ios|flutter|react native)( (developer|engineer))?|app (developer|engineer))$/,
     keywords: [
       'Android|Android SDK', 'iOS', 'Kotlin', 'Java', 'Swift|SwiftUI', 'Objective-C|UIKit', 'Flutter|Dart', 'React Native|Expo', 'Jetpack Compose|XML layouts', 'MVVM|MVI|clean architecture',
       'REST API|REST APIs|RESTful|Retrofit|GraphQL', 'Firebase|push notifications|FCM', 'SQLite|Core Data|Realm|offline', 'Coroutines|RxJava|async/await', 'Hilt|Dagger|Koin|dependency injection', 'Google Play|Play Store|App Store|TestFlight',

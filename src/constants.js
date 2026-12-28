@@ -23,6 +23,22 @@ export const RESUME_MAX_CHARS = 50_000;
 export const RESUME_MIN_CHARS = 200;
 export const DOWNLOAD_LINK_SECONDS = 5 * MINUTE;
 
+// Copied into each interview when it starts, so a change here cannot affect one that is running.
+export const INTERVIEW_CONFIG = {
+  mainQuestions: 5,
+  resumeQuestions: 2, // at most this many come from the resume
+  followupsPerQuestion: 2, // the database also allows no more than 2
+  followupMinScore: 4,
+  sideMessages: 2, // messages that are not answers; the database also allows no more than 2
+  hintPenalty: 1,
+  turnSeconds: 3 * MINUTE,
+  graceSeconds: 5, // late, but no penalty
+  lateSeconds: 30, // later than this is refused
+  latePenaltyPct: 20,
+  timeoutsBeforePause: 2,
+};
+export const MESSAGE_MAX_CHARS = 4000;
+
 export const PAGE_SIZE = { default: 20, max: 50 };
 
 // Each limit is a list of [requests, seconds]; all of them must pass.
@@ -46,6 +62,11 @@ export const ERROR_STATUS = {
   EMAIL_NOT_VERIFIED: 403,
   ACCOUNT_PENDING_DELETION: 403,
   NOT_FOUND: 404,
+  ACTIVE_SESSION_EXISTS: 409,
+  TURN_BUSY: 409,
+  TURN_NOT_ACTIVE: 409,
+  TURN_TIMED_OUT: 409,
+  SESSION_ENDED: 409,
   PAYLOAD_TOO_LARGE: 413,
   UNSUPPORTED_MEDIA_TYPE: 415,
   RATE_LIMITED: 429,

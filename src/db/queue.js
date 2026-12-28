@@ -12,6 +12,12 @@ const QUEUES = {
   'email.send': { retryLimit: 30, retryDelay: 30, retryBackoff: true, retryDelayMax: 3600, expireInSeconds: 60 },
   // Outlasts a short ClamAV or storage outage, then hands the job to resume.failed.
   'resume.failed': { retryLimit: 10, retryDelay: 30, retryBackoff: true, retryDelayMax: 3600 },
+  // After 10 minutes the interview is failed and refunded instead (see interview.service.js).
+  'interview.prepare': { retryLimit: 5, retryDelay: 5, retryBackoff: true, expireInSeconds: 120 },
+  'turn.failed': { retryLimit: 20, retryDelay: 5, retryBackoff: true, retryDelayMax: 300 },
+  // A student is waiting, so give up quickly and let turn.failed move the interview on.
+  'turn.message': { retryLimit: 2, retryDelay: 1, expireInSeconds: 120, deadLetter: 'turn.failed' },
+  'interview.report': { retryLimit: 20, retryDelay: 5, retryBackoff: true, retryDelayMax: 3600, expireInSeconds: 120 },
   'resume.process': {
     retryLimit: 8,
     retryDelay: 15,

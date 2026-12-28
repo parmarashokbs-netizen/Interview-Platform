@@ -25,6 +25,6 @@ export function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
   if (appError.retryAfter) res.set('Retry-After', String(appError.retryAfter));
   res.status(appError.status).json({
-    error: { code: appError.code, message: appError.message, requestId: req.id },
+    error: { code: appError.code, message: appError.message, requestId: req.id, ...appError.details },
   });
 }

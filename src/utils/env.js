@@ -16,6 +16,8 @@ const result = z
     APP_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
     BREVO_API_KEY: z.string().default(''),
     EMAIL_FROM: z.union([z.literal(''), z.email()]).default(''),
+    GEMINI_API_KEY: z.string().trim().default(''),
+    GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
     UPLOADS_ENABLED: z.stringbool().default(false),
     S3_ENDPOINT: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]).default(''),
     S3_REGION: z.string().default('us-east-1'),
@@ -31,6 +33,9 @@ const result = z
     };
     if (e.NODE_ENV === 'production' || e.BREVO_API_KEY) {
       need(['BREVO_API_KEY', 'EMAIL_FROM'], 'is needed to send email');
+    }
+    if (e.NODE_ENV === 'production') {
+      need(['GEMINI_API_KEY'], 'is needed, or students would get placeholder scores');
     }
     if (e.UPLOADS_ENABLED) {
       need(

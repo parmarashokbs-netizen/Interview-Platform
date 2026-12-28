@@ -19,6 +19,7 @@ Object.assign(process.env, {
   // A fake key, so a test can never send a real email with the one in .env.
   BREVO_API_KEY: 'test-key',
   EMAIL_FROM: 'sender@example.com',
+  GEMINI_API_KEY: '', // so tests use the fake AI even when .env has a real key
   APP_URL: 'http://localhost:5173',
   JWT_SECRET: 'x'.repeat(43),
   REDIS_URL: 'redis://localhost:6379/15',

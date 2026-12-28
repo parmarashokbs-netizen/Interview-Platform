@@ -16,7 +16,7 @@ let server;
 if (env.PROCESS_TYPE !== 'worker') {
   server = app.listen(env.PORT, (err) => {
     if (err) throw err;
-    log('info', 'started', { port: env.PORT, process: env.PROCESS_TYPE });
+    log('info', 'started', { port: env.PORT, process: env.PROCESS_TYPE, ai: env.GEMINI_API_KEY ? env.GEMINI_MODEL : 'fake' });
   });
 }
 

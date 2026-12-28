@@ -1,0 +1,231 @@
+{
+  "howToScore": [
+    "Change every \"yourScore\": null to a whole number from 0 to 10, then save. Please score before you see what the AI gave.",
+    "0 = nothing correct. 1-3 = mostly wrong or far too vague. 4-6 = main idea right, important parts missing. 7-8 = correct and well explained, small gaps. 9-10 = correct, complete, with a reason, example or trade-off.",
+    "Judge the content only: not grammar, length or confidence. Expect more from a hard question than from an easy one."
+  ],
+  "scoredBy": "Claude (an AI), not a person. If you score them yourself, change this to your own name.",
+  "role": "Backend developer",
+  "questions": [
+    {
+      "difficulty": "easy",
+      "topic": "HTTP",
+      "question": "What is the difference between GET and POST requests, and when would you use each?",
+      "answers": [
+        {
+          "id": "1a",
+          "text": "GET is for reading data, like opening a product page, and it should not change anything on the server. Because of that it can be cached, bookmarked and repeated safely. POST sends data in the body to create or change something, like submitting an order, and sending it twice may create two orders, so browsers warn you before resending it.",
+          "yourScore": 9
+        },
+        {
+          "id": "1b",
+          "text": "GET is when you get something from the API and POST is when you post something. Both are HTTP methods used in REST. In my project I used both of them with Express and Postman and they worked properly.",
+          "yourScore": 2
+        },
+        {
+          "id": "1c",
+          "text": "GET is used to fetch data and POST is used to send data to the server, for example a login form. In GET the parameters are visible in the URL and in POST they are in the body.",
+          "yourScore": 6
+        }
+      ]
+    },
+    {
+      "difficulty": "easy",
+      "topic": "Databases",
+      "question": "What is a primary key, and why does a table need one?",
+      "answers": [
+        {
+          "id": "2a",
+          "text": "It is a column in the table, mostly called id. Every table has it. It is used so the table looks proper and the data stays in order when we insert.",
+          "yourScore": 2
+        },
+        {
+          "id": "2b",
+          "text": "Primary key is column (or group of columns) which is unique and not null, so every row can be identify exactly. Other tables is using it in foreign key to make relation. Without it, if two row are same then you can not update or delete only one of them.",
+          "yourScore": 9
+        },
+        {
+          "id": "2c",
+          "text": "A primary key uniquely identifies each row in a table, like a student ID. It cannot be duplicate.",
+          "yourScore": 6
+        }
+      ]
+    },
+    {
+      "difficulty": "easy",
+      "topic": "Security",
+      "question": "Why should passwords be hashed instead of stored as plain text?",
+      "answers": [
+        {
+          "id": "3a",
+          "text": "So that if the database is hacked the attacker cannot directly see the passwords. The server hashes what the user types at login and compares the two hashes.",
+          "yourScore": 6
+        },
+        {
+          "id": "3b",
+          "text": "Hashing encrypts the password with a secret key so nobody can read it. When the user logs in, we decrypt the password with the same key and check if it is the same. This is the industry standard, it is one hundred percent secure, and even if hackers steal the database there is nothing at all they could ever do with it.",
+          "yourScore": 2
+        },
+        {
+          "id": "3c",
+          "text": "A hash is one-way, so a stolen database does not give away the real passwords, which people often reuse on other sites. It should be a slow hash like bcrypt or argon2 with a different salt per user, because a fast one like SHA-256 can be guessed at billions of tries per second, and without a salt equal passwords have equal hashes.",
+          "yourScore": 10
+        }
+      ]
+    },
+    {
+      "difficulty": "easy",
+      "topic": "SQL",
+      "question": "What is the difference between an INNER JOIN and a LEFT JOIN?",
+      "answers": [
+        {
+          "id": "4a",
+          "text": "INNER JOIN gives the rows that match in both tables. LEFT JOIN gives all rows of the left table and the matching ones from the right.",
+          "yourScore": 7
+        },
+        {
+          "id": "4b",
+          "text": "Inner join keeps only rows with a match on both sides. Left join keeps every left row and fills the right columns with NULL when there is no match. So to list all customers including the ones with zero orders I would use a left join, and filtering WHERE orders.id IS NULL gives only customers who never ordered.",
+          "yourScore": 10
+        },
+        {
+          "id": "4c",
+          "text": "INNER JOIN joins the tables from inside and LEFT JOIN joins from the left side. LEFT JOIN is faster because it only reads the left table.",
+          "yourScore": 1
+        }
+      ]
+    },
+    {
+      "difficulty": "medium",
+      "topic": "Databases",
+      "question": "How does a database index speed up a query, and what does it cost you?",
+      "answers": [
+        {
+          "id": "5a",
+          "text": "An index makes the query faster. Without it the query is slow. We should add an index on every column so that all queries become fast, it is the best practice in every company for performance.",
+          "yourScore": 2
+        },
+        {
+          "id": "5b",
+          "text": "It keeps a sorted structure, usually a B-tree, of the column values with pointers to the rows, so the database can go to the value in a few steps instead of scanning the whole table. The cost is extra disk space and slower inserts and updates, because every index must be updated too. It also helps little when the column has few different values, as most rows match anyway.",
+          "yourScore": 9
+        },
+        {
+          "id": "5c",
+          "text": "An index works like the index of a book, so the database does not need to check every row to find the data. The disadvantage is that it takes extra storage.",
+          "yourScore": 5
+        }
+      ]
+    },
+    {
+      "difficulty": "medium",
+      "topic": "Caching",
+      "question": "A product page is slow because it runs the same heavy query each time. How would you add caching, and how would you keep it correct?",
+      "answers": [
+        {
+          "id": "6a",
+          "text": "I would use Redis. First check Redis for the product, and if it is not there then get it from the database and store it in Redis with an expiry time like 10 minutes.",
+          "yourScore": 5
+        },
+        {
+          "id": "6b",
+          "text": "I would put the result in Redis under a key like product:42 with a TTL. On a request read the cache first, on a miss run the query and save it. When the product is edited, delete the key after the database commit so the next read loads fresh data, and the TTL covers a missed delete. For a very popular product I would also let only one request rebuild it, so that thousands of misses do not hit the database together.",
+          "yourScore": 10
+        },
+        {
+          "id": "6c",
+          "text": "Caching means the browser saves the page. I will tell the user to clear the cache and cookies, then the page will load fast again. We can also buy a bigger server.",
+          "yourScore": 1
+        }
+      ]
+    },
+    {
+      "difficulty": "medium",
+      "topic": "Authentication",
+      "question": "Compare server-side sessions with JWTs. What are the trade-offs?",
+      "answers": [
+        {
+          "id": "7a",
+          "text": "JWT is a token with three parts, header, payload and signature. Sessions are old and JWT is new so everyone uses JWT now. JWT is encrypted so it is safe to put any data inside, also the password.",
+          "yourScore": 1
+        },
+        {
+          "id": "7b",
+          "text": "With sessions the server stores the login and the browser just has an ID, so logout is easy, you delete it. But every request needs a lookup and all servers must share the store. A JWT carries signed data so any server can verify it without a lookup, but you can’t really cancel it before it expires. People fix this with short access tokens plus a refresh token that is stored and can be revoked.",
+          "yourScore": 9
+        },
+        {
+          "id": "7c",
+          "text": "In sessions the data is stored on the server and in JWT it is stored on the client side. JWT is better for scaling because the server does not need to store anything. Sessions need memory on the server.",
+          "yourScore": 5
+        }
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "topic": "System design",
+      "question": "Design a rate limiter for an API that runs on several servers. Where do you keep the counts, and what happens if that store fails?",
+      "answers": [
+        {
+          "id": "8a",
+          "text": "I would keep a counter in Redis for each user with an expiry of one minute. Each request increases the counter and if it is more than 100 we return 429. All servers use the same Redis so the count is correct.",
+          "yourScore": 5
+        },
+        {
+          "id": "8b",
+          "text": "I will use a variable in the code that counts requests. If the count is more than 100 then I block the user. Every server will have its own variable so it is distributed and very fast.",
+          "yourScore": 1
+        },
+        {
+          "id": "8c",
+          "text": "Shared Redis counter keyed by user or API key, INCR and EXPIRE done in one atomic Lua script so two servers can’t race. Fixed windows allow a burst at the edge, so I would use a sliding window or token bucket. Reply 429 with Retry-After. If Redis is down: for normal endpoints let requests through with a small in-memory limit per server, since an outage of the limiter should not take down the API, but for login I would rather refuse.",
+          "yourScore": 9
+        }
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "topic": "Concurrency",
+      "question": "Two users try to book the last seat at the same moment. How do you guarantee only one of them succeeds?",
+      "answers": [
+        {
+          "id": "9a",
+          "text": "Let the database decide. UPDATE seats SET user_id = me WHERE id = 5 AND user_id IS NULL, then check affected rows: 1 means I got it, 0 means someone was first. Row lock makes the second update wait and then see it is taken. Checking with SELECT first and then updating is the bug, both can read \"free\". A unique constraint on the booking for that seat is a good safety net too.",
+          "yourScore": 10
+        },
+        {
+          "id": "9b",
+          "text": "We can use a transaction with a lock. The first user locks the row for the seat, so the second one has to wait. After the first finishes, the second user sees that the seat is booked.",
+          "yourScore": 6
+        },
+        {
+          "id": "9c",
+          "text": "It is very rare that two users click at exactly the same moment. First I will check in the code if the seat is free with a SELECT query, and if it is free then I will insert the booking. The one with the faster internet gets the seat, so it is handled automatically.",
+          "yourScore": 1
+        }
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "topic": "Messaging",
+      "question": "A worker takes payment jobs from a queue that may deliver a job twice. How do you avoid charging a customer twice?",
+      "answers": [
+        {
+          "id": "10a",
+          "text": "I would make sure that the queue sends every job only one time. For that we should use a good queue like Kafka or RabbitMQ and good internet, then a duplicate will never come. We can also add a delay between jobs.",
+          "yourScore": 1
+        },
+        {
+          "id": "10b",
+          "text": "Before charging, the worker checks in the database if this payment ID is already processed. If yes, it skips the job. After charging it marks the payment as done.",
+          "yourScore": 5
+        },
+        {
+          "id": "10c",
+          "text": "Make it idempotent. Each payment gets one unique key when the order is created, and it is stored with a unique constraint and a status. The worker also sends the same key to the payment provider, so if it crashes after charging but before saving \"paid\", the retry gets the first result back instead of a second charge. Only checking a flag in my own database is not enough because of exactly that crash.",
+          "yourScore": 10
+        }
+      ]
+    }
+  ]
+}

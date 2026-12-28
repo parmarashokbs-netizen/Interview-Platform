@@ -27,9 +27,14 @@ test('different spellings find the same role', () => {
     'Machine Learning Engineer': 'Data scientist / ML engineer',
     'Android developer': 'Mobile app developer',
     'Business Analyst': 'Data analyst',
+    backend: 'Backend developer',
+    'Front-end': 'Frontend developer',
+    'full stack': 'Full-stack developer',
+    AI: 'AI engineer',
+    android: 'Mobile app developer',
   };
   for (const [typed, name] of Object.entries(cases)) assert.equal(findRole(typed)?.name, name, typed);
-  for (const typed of ['Chef', '', 'Developer', 'डेवलपर']) assert.equal(findRole(typed), undefined, typed);
+  for (const typed of ['Chef', '', 'App', 'Developer', 'डेवलपर']) assert.equal(findRole(typed), undefined, typed);
 });
 
 test('keywords match whole words only', () => {
