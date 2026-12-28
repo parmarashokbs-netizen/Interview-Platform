@@ -77,3 +77,26 @@ export const insertAnalysis = (db, resume, a) =>
       a.model,
     ],
   );
+
+/** IDs of resumes whose PDF has passed its deletion date. */
+export const listOldFiles = async () =>
+  (await pool.query('SELECT id FROM resumes WHERE storage_key IS NOT NULL AND pdf_delete_at < now()')).rows.map(
+    (row) => row.id,
+  );
+
+/** A student's resumes that still have a file. Locked, so the worker cannot move a file meanwhile. */
+export const lockResumesWithFiles = async (db, userId) =>
+  (
+    await db.query('SELECT id FROM resumes WHERE user_id = $1 AND storage_key IS NOT NULL FOR UPDATE', [userId])
+  ).rows.map((row) => row.id);
+
+export const lockResumeFile = (db, id) =>
+  first(db, 'SELECT id FROM resumes WHERE id = $1 AND storage_key IS NOT NULL FOR UPDATE', [id]);
+
+/** Notes that the file is gone. A resume still unfinished after so long can never be finished. */
+export const forgetFile = (db, id) =>
+  db.query(
+    `UPDATE resumes SET storage_key = NULL, status = CASE WHEN status IN ${FINAL} THEN status ELSE 'failed' END
+     WHERE id = $1`,
+    [id],
+  );

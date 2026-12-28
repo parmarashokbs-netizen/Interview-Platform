@@ -18,6 +18,9 @@ const QUEUES = {
   // A student is waiting, so give up quickly and let turn.failed move the interview on.
   'turn.message': { retryLimit: 2, retryDelay: 1, expireInSeconds: 120, deadLetter: 'turn.failed' },
   'interview.report': { retryLimit: 20, retryDelay: 5, retryBackoff: true, retryDelayMax: 3600, expireInSeconds: 120 },
+  // Both run again soon anyway, and carry on where the last run stopped.
+  sweep: { retryLimit: 1, expireInSeconds: 240 },
+  purge: { retryLimit: 3, retryDelay: 60, retryBackoff: true, expireInSeconds: 900 },
   'resume.process': {
     retryLimit: 8,
     retryDelay: 15,

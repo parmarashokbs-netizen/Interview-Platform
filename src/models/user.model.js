@@ -1,4 +1,4 @@
-import { DELETION_WAIT_DAYS } from '../constants.js';
+import { DELETION_WAIT_DAYS, KEEP_DAYS } from '../constants.js';
 import { pool } from '../db/postgres.js';
 
 const COLUMNS = `id, email, password_hash, target_role, email_verified_at,
@@ -48,3 +48,17 @@ export const requestDeletion = (db, id) =>
 
 export const cancelDeletion = (id) =>
   pool.query('UPDATE users SET deletion_requested_at = NULL WHERE id = $1', [id]);
+
+const DUE = `(deletion_requested_at < now() - ${DELETION_WAIT_DAYS} * interval '1 day'
+  OR (email_verified_at IS NULL AND created_at < now() - ${KEEP_DAYS.unverifiedAccounts} * interval '1 day'))`;
+
+/** IDs of accounts whose waiting period is over, and of those that never verified their email. */
+export const listUsersToDelete = async () =>
+  (await pool.query(`SELECT id FROM users WHERE ${DUE}`)).rows.map((row) => row.id);
+
+/** Returns undefined if the student has cancelled the deletion, or verified, in the meantime. */
+export const lockUserToDelete = (db, id) =>
+  first(db, `SELECT id FROM users WHERE id = $1 AND ${DUE} FOR UPDATE`, [id]);
+
+/** Every other table follows, through ON DELETE CASCADE. */
+export const deleteUser = (db, id) => db.query('DELETE FROM users WHERE id = $1', [id]);

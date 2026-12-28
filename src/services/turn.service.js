@@ -77,7 +77,8 @@ export async function applyTimeLimits(db, session) {
         : await timeOut(db, session, turn);
     }
   }
-  if (session.status === 'abandoned' && session.lapsed) {
+  // in_progress here means a reply that never came, so the turn itself could not time out.
+  if (['in_progress', 'abandoned'].includes(session.status) && session.lapsed) {
     return sessions.setStatus(db, session.id, 'expired');
   }
   return session;

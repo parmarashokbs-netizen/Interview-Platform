@@ -1,3 +1,4 @@
+import { KEEP_DAYS } from '../constants.js';
 import { pool } from '../db/postgres.js';
 import { cursorTime } from '../utils/pagination.js';
 
@@ -103,3 +104,22 @@ export const saveReport = (db, id, overallScore, report) =>
      WHERE id = $1 AND status = 'completed' AND report IS NULL RETURNING *`,
     [id, overallScore, report],
   );
+
+/** IDs of interviews that a time limit has passed for, whether or not the student comes back. */
+export const listOverdueSessions = async () =>
+  (
+    await pool.query(
+      `SELECT id FROM (SELECT ${SESSION} FROM interview_sessions s WHERE status IN ${UNFINISHED}) s
+       WHERE (status = 'preparing' AND stuck) OR (status = 'in_progress' AND idle) OR (status = 'abandoned' AND lapsed)`,
+    )
+  ).rows.map((row) => row.id);
+
+/** Deletes interviews that ended without a report, with their questions and messages. */
+export const deleteOldUnfinished = async () =>
+  (
+    await pool.query(
+      `DELETE FROM interview_sessions WHERE status IN ('expired', 'discarded', 'failed')
+       AND ended_at < now() - $1 * interval '1 day'`,
+      [KEEP_DAYS.unfinishedInterviews],
+    )
+  ).rowCount;

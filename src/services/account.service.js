@@ -6,6 +6,7 @@ import { getUsageToday } from '../models/usage.model.js';
 import * as users from '../models/user.model.js';
 import { AppError } from '../utils/AppError.js';
 import { checkPassword } from './auth.service.js';
+import { deleteAllFiles } from './resume.service.js';
 
 export async function getAccount(userId) {
   const [user, usage] = await Promise.all([users.findUserById(userId), getUsageToday(userId)]);
@@ -43,3 +44,11 @@ export const requestDeletion = (userId) =>
   });
 
 export const cancelDeletion = (userId) => users.cancelDeletion(userId);
+
+/** Removes an account for good: first its files, then every row. This cannot be undone. */
+export const deleteForever = (userId) =>
+  transaction(async (db) => {
+    if (!(await users.lockUserToDelete(db, userId))) return;
+    await deleteAllFiles(db, userId);
+    await users.deleteUser(db, userId);
+  });

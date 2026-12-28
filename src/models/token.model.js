@@ -70,3 +70,16 @@ export const useAllAuthTokens = (db, userId, purpose) =>
     userId,
     purpose,
   ]);
+
+/**
+ * Deletes tokens that can no longer be used. A login's tokens go together, once the newest has expired:
+ * until then an old one must be recognised, because using it again means it was stolen.
+ */
+export async function deleteExpiredTokens() {
+  const logins = await pool.query(
+    `DELETE FROM refresh_tokens WHERE family_id IN
+       (SELECT family_id FROM refresh_tokens GROUP BY family_id HAVING max(expires_at) < now())`,
+  );
+  const links = await pool.query('DELETE FROM auth_tokens WHERE expires_at < now()');
+  return logins.rowCount + links.rowCount;
+}

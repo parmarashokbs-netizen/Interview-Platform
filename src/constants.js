@@ -14,6 +14,12 @@ export const AUTH_TOKEN_SECONDS = { verify_email: DAY, reset_password: HOUR };
 export const BCRYPT_COST = 10;
 
 export const DELETION_WAIT_DAYS = 7;
+/** How long other data is kept. PDFs have their own date: resumes.pdf_delete_at. */
+export const KEEP_DAYS = {
+  unverifiedAccounts: 7,
+  unfinishedInterviews: 1, // expired, discarded or failed, counted from when they ended
+  rawAiOutput: 7,
+};
 export const DAILY_LIMITS = { resumes: 3, interviews: 2, ai_calls: 100 };
 
 export const RESUME_MAX_BYTES = 5 * 1024 * 1024;

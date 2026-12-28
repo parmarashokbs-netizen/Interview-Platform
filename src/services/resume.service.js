@@ -95,12 +95,15 @@ export async function get(userId, id) {
   };
 }
 
+/** Both places, because the worker may have stopped halfway through moving the file. */
+const deleteFiles = (id) => Promise.all([deleteFile(quarantineKey(id)), deleteFile(cleanKey(id))]);
+
 /** Deletes the files before the row, so a failure cannot leave a file nobody knows about. */
 export const remove = (userId, id) =>
   transaction(async (db) => {
     // The lock makes the worker wait. It then finds no row, and removes any file it just saved.
     if (!(await resumes.lockResume(db, userId, id))) throw notFound();
-    await Promise.all([deleteFile(quarantineKey(id)), deleteFile(cleanKey(id))]);
+    await deleteFiles(id);
     await resumes.deleteResume(db, userId, id);
   });
 
@@ -110,3 +113,16 @@ export const failAndRefund = (id) =>
     const resume = await resumes.updateUnfinished(db, id, { status: 'failed' });
     if (resume) await refundDailySlot(db, resume.user_id, 'resumes', resume.created_at);
   });
+
+/** Deletes a PDF that is past its date. The text and the analysis stay. */
+export const deleteOldFile = (id) =>
+  transaction(async (db) => {
+    if (!(await resumes.lockResumeFile(db, id))) return;
+    await deleteFiles(id);
+    await resumes.forgetFile(db, id);
+  });
+
+/** Part of deleting an account. Throws if storage is down, so the account stays until a retry works. */
+export async function deleteAllFiles(db, userId) {
+  for (const id of await resumes.lockResumesWithFiles(db, userId)) await deleteFiles(id);
+}
