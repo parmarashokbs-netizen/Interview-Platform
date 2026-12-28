@@ -14,7 +14,16 @@ export const AUTH_TOKEN_SECONDS = { verify_email: DAY, reset_password: HOUR };
 export const BCRYPT_COST = 10;
 
 export const DELETION_WAIT_DAYS = 7;
-export const DAILY_LIMITS = { resumes: 3, interviews: 2 };
+export const DAILY_LIMITS = { resumes: 3, interviews: 2, ai_calls: 100 };
+
+export const RESUME_MAX_BYTES = 5 * 1024 * 1024;
+export const RESUME_MAX_PAGES = 10;
+export const RESUME_MAX_CHARS = 50_000;
+// Less text than this usually means a scanned image.
+export const RESUME_MIN_CHARS = 200;
+export const DOWNLOAD_LINK_SECONDS = 5 * MINUTE;
+
+export const PAGE_SIZE = { default: 20, max: 50 };
 
 // Each limit is a list of [requests, seconds]; all of them must pass.
 export const RATE_LIMITS = {
@@ -35,10 +44,12 @@ export const ERROR_STATUS = {
   INVALID_CREDENTIALS: 401,
   TOKEN_REUSE: 401,
   EMAIL_NOT_VERIFIED: 403,
+  ACCOUNT_PENDING_DELETION: 403,
   NOT_FOUND: 404,
   PAYLOAD_TOO_LARGE: 413,
   UNSUPPORTED_MEDIA_TYPE: 415,
   RATE_LIMITED: 429,
+  QUOTA_EXCEEDED: 429,
   INTERNAL_ERROR: 500,
   SERVICE_UNAVAILABLE: 503,
 };

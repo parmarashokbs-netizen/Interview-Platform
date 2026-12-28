@@ -16,11 +16,27 @@ const result = z
     APP_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
     BREVO_API_KEY: z.string().default(''),
     EMAIL_FROM: z.union([z.literal(''), z.email()]).default(''),
+    UPLOADS_ENABLED: z.stringbool().default(false),
+    S3_ENDPOINT: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]).default(''),
+    S3_REGION: z.string().default('us-east-1'),
+    S3_BUCKET: z.string().default(''),
+    S3_ACCESS_KEY_ID: z.string().default(''),
+    S3_SECRET_ACCESS_KEY: z.string().default(''),
+    CLAMAV_HOST: z.string().default(''),
+    CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
   })
   .superRefine((e, ctx) => {
-    if (e.NODE_ENV !== 'production' && !e.BREVO_API_KEY) return;
-    for (const name of ['BREVO_API_KEY', 'EMAIL_FROM']) {
-      if (!e[name]) ctx.addIssue({ code: 'custom', path: [name], message: 'is needed to send email' });
+    const need = (names, message) => {
+      for (const name of names) if (!e[name]) ctx.addIssue({ code: 'custom', path: [name], message });
+    };
+    if (e.NODE_ENV === 'production' || e.BREVO_API_KEY) {
+      need(['BREVO_API_KEY', 'EMAIL_FROM'], 'is needed to send email');
+    }
+    if (e.UPLOADS_ENABLED) {
+      need(
+        ['S3_ENDPOINT', 'S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'CLAMAV_HOST'],
+        'is needed when UPLOADS_ENABLED is true',
+      );
     }
   })
   .safeParse(process.env);

@@ -14,15 +14,18 @@
     "test": "node --test"
   },
   "dependencies": {
+    "aws4fetch": "^1.0.20",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
     "pg": "^8.23.1",
     "pg-boss": "^12.43.0",
     "rate-limiter-flexible": "^11.10.0",
     "redis": "^6.4.0",
+    "unpdf": "^3.1.0",
     "zod": "^4.6.7"
   }
 }

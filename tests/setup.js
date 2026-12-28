@@ -22,6 +22,13 @@ Object.assign(process.env, {
   APP_URL: 'http://localhost:5173',
   JWT_SECRET: 'x'.repeat(43),
   REDIS_URL: 'redis://localhost:6379/15',
+  // Stand-ins in tests/resumeHelpers.js answer for both of these.
+  UPLOADS_ENABLED: 'true',
+  S3_ENDPOINT: 'http://storage.test/s3',
+  S3_BUCKET: 'private',
+  S3_ACCESS_KEY_ID: 'test-id',
+  S3_SECRET_ACCESS_KEY: 'test-secret',
+  CLAMAV_HOST: '127.0.0.1',
   // Lets each test act as a different IP through X-Forwarded-For.
   TRUST_PROXY_HOPS: '1',
 });

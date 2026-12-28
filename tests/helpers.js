@@ -38,7 +38,7 @@ export async function stop() {
 export const randomIp = () => `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`;
 
 /** Sends a request, from a new IP unless one is given. */
-export async function api(method, path, { body, access, cookie, ip = randomIp() } = {}) {
+export async function api(method, path, { body, form, access, cookie, ip = randomIp() } = {}) {
   const res = await fetch(`${base}/api${path}`, {
     method,
     headers: {
@@ -47,7 +47,7 @@ export async function api(method, path, { body, access, cookie, ip = randomIp() 
       ...(access && { Authorization: `Bearer ${access}` }),
       ...(cookie && { Cookie: `refresh_token=${cookie}` }),
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
   });
   const text = await res.text();
   const setCookie = res.headers.get('set-cookie');

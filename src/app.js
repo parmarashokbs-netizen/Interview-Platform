@@ -7,6 +7,7 @@ import { requestContext } from './middlewares/request.js';
 import { accountRouter } from './routes/account.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { healthRouter } from './routes/health.routes.js';
+import { resumesRouter } from './routes/resumes.routes.js';
 import { env } from './utils/env.js';
 
 export const app = express();
@@ -24,6 +25,7 @@ app.use('/api', limitByIp('ip'), express.json({ limit: JSON_BODY_LIMIT }), (req,
 });
 app.use('/api/auth', authRouter);
 app.use('/api/me', accountRouter);
+app.use('/api/resumes', resumesRouter);
 
 app.use(notFound);
 app.use(errorHandler);
