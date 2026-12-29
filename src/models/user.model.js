@@ -2,7 +2,7 @@ import { DELETION_WAIT_DAYS, KEEP_DAYS } from '../constants.js';
 import { pool } from '../db/postgres.js';
 import { cursorTime } from '../utils/pagination.js';
 
-const COLUMNS = `id, email, password_hash, target_role, email_verified_at,
+const COLUMNS = `id, email, password_hash, role, target_role, email_verified_at,
   deletion_requested_at + ${DELETION_WAIT_DAYS} * interval '1 day' AS deletion_date`;
 
 const first = async (db, sql, params) => (await db.query(sql, params)).rows[0];

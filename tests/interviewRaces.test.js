@@ -125,7 +125,7 @@ test('best score and times seen are kept for bank questions', async () => {
 });
 
 test('random requests and jobs at the same time never break the rules', async () => {
-  const students = await Promise.all([student(), student(), student()]);
+  const students = [await student(), await student(), await student()]; // one by one: they share one email inbox
   const bad = [];
   const start = Date.now();
   let finished = false;

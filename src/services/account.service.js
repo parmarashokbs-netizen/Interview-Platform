@@ -5,6 +5,7 @@ import { revokeAllLogins } from '../models/token.model.js';
 import { getUsageToday } from '../models/usage.model.js';
 import * as users from '../models/user.model.js';
 import { AppError } from '../utils/AppError.js';
+import { env } from '../utils/env.js';
 import { checkPassword } from './auth.service.js';
 import { deleteAllFiles } from './resume.service.js';
 
@@ -15,11 +16,13 @@ export async function getAccount(userId) {
   return {
     id: user.id,
     email: user.email,
+    role: user.role,
     targetRole: user.target_role,
     remainingToday: {
       resumes: Math.max(0, DAILY_LIMITS.resumes - usage.resumes),
       interviews: Math.max(0, DAILY_LIMITS.interviews - usage.interviews),
     },
+    uploadsEnabled: env.UPLOADS_ENABLED,
     deletionDate: user.deletion_date,
   };
 }

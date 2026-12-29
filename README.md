@@ -1,7 +1,7 @@
-# AI Interview Platform: backend
+# AI Interview Platform
 
 Students practise technical interviews with an AI interviewer that asks follow-up questions, gives hints and scores the answers.
-Node.js 26, Express, Postgres (data and job queue), Redis (rate limits and cache), Gemini.
+Node.js 26, Express, Postgres (data and job queue), Redis (rate limits and cache), Gemini. The pages are plain HTML, CSS and JavaScript in `public/`, served by the same app, with no build step.
 
 ## Run it on your computer
 
@@ -17,6 +17,8 @@ npm run migrate
 npm run seed
 npm run dev
 ```
+
+Then open http://localhost:3000.
 
 Without `GEMINI_API_KEY` a fake AI answers, and without `BREVO_API_KEY` emails are printed in the terminal.
 

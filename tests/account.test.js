@@ -14,15 +14,19 @@ test('each student sees and changes only their own account', async () => {
   assert.deepEqual(patched.body, {
     id: a.id,
     email: a.email,
+    role: 'candidate',
     targetRole: 'Backend developer',
     remainingToday: { resumes: 2, interviews: 0 },
+    uploadsEnabled: true,
     deletionDate: null,
   });
   assert.deepEqual((await me(b)).body, {
     id: b.id,
     email: b.email,
+    role: 'candidate',
     targetRole: null,
     remainingToday: { resumes: 3, interviews: 2 },
+    uploadsEnabled: true,
     deletionDate: null,
   });
 });

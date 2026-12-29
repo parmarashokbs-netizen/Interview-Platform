@@ -48,7 +48,7 @@ Create an empty repository, then push the code to it. It can be public: the keys
 | `GEMINI_API_KEY` | From aistudio.google.com |
 | `BREVO_API_KEY` | From step 2 |
 | `EMAIL_FROM` | The sender you verified |
-| `APP_URL` | Your frontend's address. Until there is one, the address of this app on Render |
+| `APP_URL` | The address of this app on Render, such as `https://YOUR-APP.onrender.com`. Links in emails start with it |
 
 4. The first start fails, on purpose, with `prompts.private.mjs is missing`. Open the service, then **Environment > Secret Files**. Add a file named `prompts.private.mjs`, paste in the whole content of that file from your computer, and save. Render then deploys again. Do this again whenever you change the prompts.
 
@@ -58,15 +58,15 @@ Render makes `JWT_SECRET` itself. From now on, every push to `main` goes live if
 
 1. Open `https://YOUR-APP.onrender.com/health`. It must show `{"status":"ok"}`.
 2. In Render's logs, look at `hops` in a line with `"event":"request"` for a normal visit to an `/api` address. If it is not 1, set `TRUST_PROXY_HOPS` in `render.yaml` to that number. If it is wrong, all students share one rate limit, or anyone can get around it.
-3. Sign up with a real email address, and do one interview.
-
-Until there is a frontend, the link in the email shows a "Not found" error. Copy the part after `#token=` and send it to `POST /api/auth/verify-email`.
+3. Open `https://YOUR-APP.onrender.com`, sign up with a real email address, and do one interview.
 
 To make yourself an admin, run this in Supabase's SQL editor:
 
 ```sql
 UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
 ```
+
+Reload the website, and **Admin** appears in the menu.
 
 ## Back it up
 
@@ -87,14 +87,6 @@ docker exec restore-test pg_restore -U postgres -d postgres --clean --if-exists 
 docker exec restore-test psql -U postgres -c 'SELECT count(*) FROM users'
 docker rm -f -v restore-test
 ```
-
-## Add a frontend later
-
-- Let the frontend's host forward `/api` to this app, so the browser sees one website. The login cookie is refused across two different websites, so students would be logged out after 15 minutes.
-- Set `APP_URL` to the frontend's address. It also decides which website may call the API.
-- Check `hops` again, because the frontend's host adds one.
-- The frontend needs the pages `/verify-email`, `/reset-password` and `/forgot-password`.
-- Tell students, before they sign up: "Your answers are sent to Google Gemini to be scored. On its free plan, Google may use them to improve its products. Do not enter real personal details."
 
 ## If something goes wrong
 

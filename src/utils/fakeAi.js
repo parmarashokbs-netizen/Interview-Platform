@@ -1,5 +1,5 @@
-// Stands in for Gemini until Stage 5: free, instant and always the same.
-const PLACEHOLDER = 'Placeholder: real AI feedback starts in Stage 5.';
+// Stands in for Gemini when there is no API key: free, instant and always the same.
+const PLACEHOLDER = 'Placeholder: set GEMINI_API_KEY to get real AI feedback.';
 
 /** Labels by simple keywords, and scores by length only. */
 function message({ question, message: text, answerOnly }) {
