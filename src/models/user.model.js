@@ -1,5 +1,6 @@
 import { DELETION_WAIT_DAYS, KEEP_DAYS } from '../constants.js';
 import { pool } from '../db/postgres.js';
+import { cursorTime } from '../utils/pagination.js';
 
 const COLUMNS = `id, email, password_hash, target_role, email_verified_at,
   deletion_requested_at + ${DELETION_WAIT_DAYS} * interval '1 day' AS deletion_date`;
@@ -62,3 +63,17 @@ export const lockUserToDelete = (db, id) =>
 
 /** Every other table follows, through ON DELETE CASCADE. */
 export const deleteUser = (db, id) => db.query('DELETE FROM users WHERE id = $1', [id]);
+
+export const isAdmin = async (id) =>
+  (await pool.query("SELECT 1 FROM users WHERE id = $1 AND role = 'admin'", [id])).rowCount === 1;
+
+/** For admins. */
+export const listUsers = async (limit, [time, id] = []) =>
+  (
+    await pool.query(
+      `SELECT id, email, role, created_at, ${cursorTime('created_at')} FROM users
+       WHERE $2::timestamptz IS NULL OR (created_at, id) < ($2, $3::uuid)
+       ORDER BY created_at DESC, id DESC LIMIT $1`,
+      [limit, time, id],
+    )
+  ).rows;

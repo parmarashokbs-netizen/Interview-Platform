@@ -53,7 +53,7 @@ beforeEach(async () => {
 });
 
 test('migrations run once', async () => {
-  assert.deepEqual(firstRun, ['001_initial_schema.sql', '002_interview_timeouts.sql']);
+  assert.deepEqual(firstRun, ['001_initial_schema.sql', '002_interview_timeouts.sql', '003_list_indexes.sql']);
   assert.deepEqual(await migrate(), []);
   const { n } = await one(
     `SELECT count(*)::int n FROM information_schema.tables

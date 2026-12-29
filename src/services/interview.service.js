@@ -1,6 +1,7 @@
 import { DAILY_LIMITS, INTERVIEW_CONFIG } from '../constants.js';
-import { transaction } from '../db/postgres.js';
+import { pool, transaction } from '../db/postgres.js';
 import { addJob } from '../db/queue.js';
+import { findDisputes, insertDispute } from '../models/dispute.model.js';
 import * as sessions from '../models/interview.model.js';
 import { findResume } from '../models/resume.model.js';
 import * as turns from '../models/turn.model.js';
@@ -179,7 +180,8 @@ export async function get(userId, id) {
   if (!session.report) return { ...summary(session), report: null };
 
   const rows = await turns.listTurns(id);
-  const messages = await turns.listMessages(rows.map((t) => t.id));
+  const ids = rows.map((t) => t.id);
+  const [messages, disputes] = await Promise.all([turns.listMessages(ids), findDisputes(ids)]);
   return {
     ...summary(session),
     report: session.report,
@@ -195,7 +197,26 @@ export async function get(userId, id) {
       latePenaltyPct: t.late_penalty_pct,
       finalScore: toNumber(t.final_score),
       feedback: t.feedback,
+      disputeStatus: disputes.find((d) => d.turn_id === t.id)?.status ?? null,
       messages: messages.filter((m) => m.turn_id === t.id).map(publicMessage),
     })),
   };
+}
+
+/** Records that a student thinks a score is wrong. Asking again changes nothing. */
+export async function dispute(userId, sessionId, turnId, reason) {
+  const session = await sessions.findSession(userId, sessionId);
+  const turn = session && (await turns.findTurn(pool, session, turnId));
+  if (!turn) throw notFound();
+  if (!session.report) {
+    if (UNFINISHED.includes(session.status) || session.status === 'completed') {
+      throw new AppError('INTERVIEW_IN_PROGRESS', 'You can dispute a score once your report is ready.');
+    }
+    throw sessionEnded();
+  }
+  if (turn.final_score === null) throw new AppError('VALIDATION_ERROR', 'This question was not scored.');
+
+  const added = await insertDispute(turnId, userId, reason);
+  const row = added ?? (await findDisputes([turnId]))[0];
+  return { created: Boolean(added), dispute: { id: row.id, status: row.status, reason: row.reason, createdAt: row.created_at } };
 }

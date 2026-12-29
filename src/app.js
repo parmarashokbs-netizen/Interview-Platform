@@ -5,10 +5,12 @@ import { errorHandler, notFound } from './middlewares/errors.js';
 import { limitByIp } from './middlewares/rateLimit.js';
 import { requestContext } from './middlewares/request.js';
 import { accountRouter } from './routes/account.routes.js';
+import { adminRouter } from './routes/admin.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 import { interviewsRouter } from './routes/interviews.routes.js';
 import { resumesRouter } from './routes/resumes.routes.js';
+import { analyticsRouter, searchRouter } from './routes/search.routes.js';
 import { env } from './utils/env.js';
 
 export const app = express();
@@ -28,6 +30,9 @@ app.use('/api/auth', authRouter);
 app.use('/api/me', accountRouter);
 app.use('/api/resumes', resumesRouter);
 app.use('/api/interviews', interviewsRouter);
+app.use('/api/search', searchRouter);
+app.use('/api/analytics', analyticsRouter);
+app.use('/api/admin', adminRouter);
 
 app.use(notFound);
 app.use(errorHandler);

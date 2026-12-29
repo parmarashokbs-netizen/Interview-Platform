@@ -5,6 +5,7 @@ import { findResume } from '../models/resume.model.js';
 import { insertTurn, listRecentQuestions, listTurns } from '../models/turn.model.js';
 import { refundDailySlot } from '../models/usage.model.js';
 import { AiError, askAi } from '../services/ai.service.js';
+import { forgetAnalytics } from '../services/analytics.service.js';
 import { failSession, goToNextTurn } from '../services/turn.service.js';
 import { log } from '../utils/log.js';
 import { questionsReplySchema, reportReplySchema } from '../validators/ai.validators.js';
@@ -110,4 +111,5 @@ export async function reportJob({ sessionId }) {
       await refundDailySlot(db, session.user_id, 'interviews', session.created_at);
     }
   });
+  await forgetAnalytics(session.user_id);
 }

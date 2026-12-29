@@ -4,7 +4,7 @@ import { requireLogin } from '../middlewares/auth.js';
 import { limitByUser } from '../middlewares/rateLimit.js';
 import { validateBody, validateId, validateQuery } from '../middlewares/validate.js';
 import { pageSchema } from '../utils/pagination.js';
-import { messageSchema, startSchema } from '../validators/interview.validators.js';
+import { disputeSchema, messageSchema, startSchema } from '../validators/interview.validators.js';
 
 export const interviewsRouter = Router();
 
@@ -19,3 +19,4 @@ interviewsRouter.get('/:id', interviews.getInterview);
 interviewsRouter.post('/:id/continue', interviews.continueInterview);
 interviewsRouter.post('/:id/discard', interviews.discardInterview);
 interviewsRouter.post('/:id/turns/:turnId/messages', validateBody(messageSchema), interviews.sendMessage);
+interviewsRouter.post('/:id/turns/:turnId/dispute', validateBody(disputeSchema), interviews.disputeScore);

@@ -29,3 +29,13 @@ export const recordScore = (db, userId, questionId, score) =>
      WHERE user_id = $1 AND question_id = $2`,
     [userId, questionId, score],
   );
+
+/** Returns undefined if this role already has this question. */
+export const insertQuestion = async ({ role, difficulty, topic, text, hint }) =>
+  (
+    await pool.query(
+      `INSERT INTO questions (role, difficulty, topic, text, hint, source) VALUES ($1, $2, $3, $4, $5, 'admin')
+       ON CONFLICT (role, md5(lower(text))) DO NOTHING RETURNING id, role, difficulty, topic, text, hint`,
+      [role, difficulty, topic, text, hint],
+    )
+  ).rows[0];

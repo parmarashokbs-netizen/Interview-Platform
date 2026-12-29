@@ -31,3 +31,9 @@ export async function listInterviews(req, res) {
 export async function getInterview(req, res) {
   res.json(await interviews.get(req.user.id, req.params.id));
 }
+
+export async function disputeScore(req, res) {
+  const { id, turnId } = req.params;
+  const { created, dispute } = await interviews.dispute(req.user.id, id, turnId, req.body.reason);
+  res.status(created ? 201 : 200).json(dispute);
+}

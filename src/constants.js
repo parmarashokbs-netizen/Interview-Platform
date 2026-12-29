@@ -45,6 +45,8 @@ export const INTERVIEW_CONFIG = {
 };
 export const MESSAGE_MAX_CHARS = 4000;
 
+export const ANALYTICS_CACHE_SECONDS = HOUR;
+
 export const PAGE_SIZE = { default: 20, max: 50 };
 
 // Each limit is a list of [requests, seconds]; all of them must pass.
@@ -65,6 +67,7 @@ export const ERROR_STATUS = {
   UNAUTHENTICATED: 401,
   INVALID_CREDENTIALS: 401,
   TOKEN_REUSE: 401,
+  FORBIDDEN: 403,
   EMAIL_NOT_VERIFIED: 403,
   ACCOUNT_PENDING_DELETION: 403,
   NOT_FOUND: 404,
@@ -73,6 +76,8 @@ export const ERROR_STATUS = {
   TURN_NOT_ACTIVE: 409,
   TURN_TIMED_OUT: 409,
   SESSION_ENDED: 409,
+  INTERVIEW_IN_PROGRESS: 409,
+  DISPUTE_ALREADY_DECIDED: 409,
   PAYLOAD_TOO_LARGE: 413,
   UNSUPPORTED_MEDIA_TYPE: 415,
   RATE_LIMITED: 429,

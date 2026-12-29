@@ -8,12 +8,15 @@ export const startSchema = z.strictObject({
   resumeId: z.guid().optional(),
 });
 
-export const messageSchema = z.strictObject({
-  clientMessageId: z.guid(),
-  text: z
+/** Text that may have several lines. */
+export const longText = (max) =>
+  z
     .string()
     .trim()
     .min(1)
-    .max(MESSAGE_MAX_CHARS)
-    .refine((value) => !value.includes('\0'), 'has characters that are not allowed'),
-});
+    .max(max)
+    .refine((value) => !value.includes('\0'), 'has characters that are not allowed');
+
+export const messageSchema = z.strictObject({ clientMessageId: z.guid(), text: longText(MESSAGE_MAX_CHARS) });
+
+export const disputeSchema = z.strictObject({ reason: longText(1000) });
