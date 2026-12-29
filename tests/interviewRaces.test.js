@@ -127,11 +127,14 @@ test('best score and times seen are kept for bank questions', async () => {
 test('random requests and jobs at the same time never break the rules', async () => {
   const students = await Promise.all([student(), student(), student()]);
   const bad = [];
-  const end = Date.now() + 6000;
+  const start = Date.now();
+  let finished = false;
+  // At least 6 seconds, and on a busy computer until one interview has been played to the end.
+  const running = () => Date.now() < start + 6000 || (!finished && Date.now() < start + 40_000);
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
   const click = async (s) => {
-    while (Date.now() < end) {
+    while (running()) {
       const view = (await active(s)).body;
       const texts = [LONG, 'short', 'skip', 'hint please', 'I don’t understand'];
       const res = await pick([
@@ -145,7 +148,10 @@ test('random requests and jobs at the same time never break the rules', async ()
     }
   };
   const work = async () => {
-    while (Date.now() < end) await runJobs();
+    while (running()) {
+      await runJobs();
+      finished ||= (await one(`SELECT count(*)::int n FROM interview_sessions WHERE status = 'completed' AND user_id = ANY($1)`, [students.map((s) => s.id)])).n > 0;
+    }
   };
   await Promise.all([...students.flatMap((s) => [click(s), click(s)]), work(), work()]);
   await runJobs();

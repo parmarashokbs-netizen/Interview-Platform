@@ -11,6 +11,7 @@ const result = z
     PROCESS_TYPE: z.enum(['all', 'api', 'worker']).default('all'),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    DB_POOL_MAX: z.coerce.number().int().min(2).default(10),
     REDIS_URL: z.url({ protocol: /^rediss?$/ }),
     JWT_SECRET: z.string().min(43, 'must be at least 32 random bytes (43 characters)'),
     APP_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
@@ -35,6 +36,11 @@ const result = z
       need(['BREVO_API_KEY', 'EMAIL_FROM'], 'is needed to send email');
     }
     if (e.NODE_ENV === 'production') {
+      const db = new URL(e.DATABASE_URL);
+      // Without it pg connects unencrypted, or to anyone who answers.
+      if (!['localhost', '127.0.0.1'].includes(db.hostname) && db.searchParams.get('sslmode') !== 'verify-full') {
+        ctx.addIssue({ code: 'custom', path: ['DATABASE_URL'], message: 'must end with ?sslmode=verify-full&sslrootcert=certs/supabase.crt' });
+      }
       need(['GEMINI_API_KEY'], 'is needed, or students would get placeholder scores');
     }
     if (e.UPLOADS_ENABLED) {

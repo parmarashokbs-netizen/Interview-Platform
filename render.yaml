@@ -1,0 +1,41 @@
+# Tells Render how to run the free demo. See docs/deploy.md.
+services:
+  - type: web
+    name: ai-interview-platform
+    runtime: node
+    plan: free
+    region: singapore
+    # The free plan has no pre-deploy step, so a failed migration stops the build instead.
+    buildCommand: npm ci && npm run migrate && npm run seed
+    startCommand: node src/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PROCESS_TYPE
+        value: all
+      # Measured on the live demo: see "Check it" in docs/deploy.md.
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      # Supabase's free pooler allows 15 connections, and two versions run at once during a deploy.
+      - key: DB_POOL_MAX
+        value: "6"
+      - key: UPLOADS_ENABLED
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: ai-interview-cache, property: connectionString }
+      # Render asks you for these once. They are never stored in git.
+      - { key: DATABASE_URL, sync: false }
+      - { key: APP_URL, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: BREVO_API_KEY, sync: false }
+      - { key: EMAIL_FROM, sync: false }
+
+  - type: keyvalue
+    name: ai-interview-cache
+    plan: free
+    region: singapore
+    ipAllowList: [] # only our own app can connect
+    maxmemoryPolicy: volatile-ttl

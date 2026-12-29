@@ -2,5 +2,16 @@ node_modules/
 .env
 .env.*
 !.env.example
+# The real AI instructions. Only prompts.example.mjs is public.
+prompts.private*
 *.log
 coverage/
+
+# Postman tests, kept on this computer only
+/.postman/
+/postman/
+/postman_collection.json
+/AI Interview Platform/
+
+# Copies of the live database: private data
+/backups/

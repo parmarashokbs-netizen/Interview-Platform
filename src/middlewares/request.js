@@ -15,6 +15,8 @@ export function requestContext(req, res, next) {
       // The route pattern, not the URL, which could hold search text.
       route: req.route ? req.baseUrl + req.route.path : 'unmatched',
       status: res.statusCode,
+      // How many addresses the proxies passed on: TRUST_PROXY_HOPS must match it.
+      hops: req.get('X-Forwarded-For')?.split(',').length ?? 0,
       ms: Math.round(performance.now() - start),
     }),
   );

@@ -1,6 +1,7 @@
 import express from 'express';
 import helmet from 'helmet';
 import { JSON_BODY_LIMIT } from './constants.js';
+import { cors } from './middlewares/cors.js';
 import { errorHandler, notFound } from './middlewares/errors.js';
 import { limitByIp } from './middlewares/rateLimit.js';
 import { requestContext } from './middlewares/request.js';
@@ -21,7 +22,7 @@ app.use(requestContext);
 app.use(helmet());
 app.use(healthRouter);
 
-app.use('/api', limitByIp('ip'), express.json({ limit: JSON_BODY_LIMIT }), (req, res, next) => {
+app.use('/api', cors, limitByIp('ip'), express.json({ limit: JSON_BODY_LIMIT }), (req, res, next) => {
   // Replies hold tokens and private data, so nothing on the way may keep a copy.
   res.set('Cache-Control', 'no-store');
   next();

@@ -118,7 +118,7 @@ test('no reply that contains prompt text reaches the student, wherever it is hid
     feedback: { strengths: [], gaps: [], advice: 'Read about locks.' },
     followUp: { ask: true, question: 'Why?', hint: 'Think.', topic: 'Locks' },
   };
-  const stolen = rules.slice(600, 700);
+  const stolen = rules.slice(-100);
   const leaks = {
     reply: { ...HINT, label: 'clarify', reply: stolen },
     spaced: { ...HINT, label: 'clarify', reply: [...rules.slice(0, 90)].join(' ').toUpperCase() },
@@ -183,4 +183,12 @@ test('a live server refuses to start without a Gemini key', () => {
   assert.equal(status, 1);
   assert.match(stderr, /GEMINI_API_KEY: is needed/);
   assert.equal(run('some-key').status, 0);
+});
+
+test('production does not start with the example prompts', () => {
+  // Started from a folder without the private file.
+  const url = new URL('../src/utils/prompts.js', import.meta.url).href;
+  const run = (NODE_ENV) => spawnSync(process.execPath, ['-e', `import('${url}')`], { cwd: import.meta.dirname, env: { ...process.env, NODE_ENV }, encoding: 'utf8' });
+  assert.match(run('production').stderr, /prompts\.private\.mjs is missing/);
+  assert.equal(run('development').status, 0);
 });

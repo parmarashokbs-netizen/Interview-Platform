@@ -53,13 +53,35 @@ beforeEach(async () => {
 });
 
 test('migrations run once', async () => {
-  assert.deepEqual(firstRun, ['001_initial_schema.sql', '002_interview_timeouts.sql', '003_list_indexes.sql']);
+  assert.deepEqual(firstRun, ['001_initial_schema.sql', '002_interview_timeouts.sql', '003_list_indexes.sql', '004_row_level_security.sql']);
   assert.deepEqual(await migrate(), []);
   const { n } = await one(
     `SELECT count(*)::int n FROM information_schema.tables
      WHERE table_schema = 'public' AND table_name <> 'schema_migrations'`,
   );
   assert.equal(n, 13);
+});
+
+test('Supabase’s own web API can read no table', async () => {
+  const open = await q(`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity`);
+  assert.deepEqual(open, []);
+  await q('CREATE ROLE visitor');
+  try {
+    await q('GRANT USAGE ON SCHEMA public TO visitor');
+    await q('GRANT ALL ON ALL TABLES IN SCHEMA public TO visitor');
+    const client = await pool.connect();
+    try {
+      await client.query('SET ROLE visitor');
+      assert.equal((await client.query('SELECT * FROM users')).rowCount, 0);
+      await assert.rejects(client.query(`INSERT INTO users (email, password_hash) VALUES ('x@example.com', 'x')`), { code: '42501' });
+    } finally {
+      await client.query('RESET ROLE');
+      client.release();
+    }
+  } finally {
+    await q('DROP OWNED BY visitor');
+    await q('DROP ROLE visitor');
+  }
 });
 
 test('email ignores case and new users are candidates', async () => {

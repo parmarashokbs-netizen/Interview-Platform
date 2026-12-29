@@ -4,7 +4,7 @@ import { log } from '../utils/log.js';
 
 export const pool = new pg.Pool({
   connectionString: env.DATABASE_URL,
-  max: 10,
+  max: env.DB_POOL_MAX,
   connectionTimeoutMillis: 5000,
 });
 
